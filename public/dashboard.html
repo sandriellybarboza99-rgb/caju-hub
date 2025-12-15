@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Painel de controle Caju Hub para gestão de espaços e reservas.">
+    <title>Dashboard | Caju Hub</title>
+
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+        
+        <aside class="sidebar">
+            <div class="logo-area">Caju Hub</div>
+            <nav>
+                <a href="#" id="menuEspacos" class="active">
+                    <span class="material-icons">dashboard</span> Espaços
+                </a>
+                
+                <a href="#" id="menuReservas">
+                    <span class="material-icons">event</span> Minhas Reservas
+                </a>
+
+                <a href="#" id="menuCalendario" class="hidden">
+                    <span class="material-icons">calendar_month</span> Calendário
+                </a>
+
+                <a href="#" id="menuAgendaAdmin" class="hidden">
+                    <span class="material-icons">list_alt</span> Lista Geral
+                </a>
+                <a href="#" id="menuPerfil">
+                    <span class="material-icons">person</span> Perfil
+                </a>
+                <a href="#" id="logoutBtn" class="logout">
+                    <span class="material-icons">logout</span> Sair
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header>
+                <h2 id="saudacaoUsuario">Bem-vindo</h2>
+                <div class="user-avatar">CH</div>
+            </header>
+
+            <section id="viewEspacos">
+                <h3>Espaços Disponíveis</h3>
+                
+                <div class="filter-bar">
+                    <div class="filter-group">
+                        <label>Ordenar por:</label>
+                        <select id="filtroOrdemSalas" onchange="aplicarFiltrosSalas()">
+                            <option value="padrao">Padrão</option>
+                            <option value="menor_preco">Menor Preço</option>
+                            <option value="maior_preco">Maior Preço</option>
+                            <option value="maior_capacidade">Maior Capacidade</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Capacidade Mínima:</label>
+                        <input type="number" id="filtroCapacidadeMin" placeholder="Ex: 10" min="1" oninput="aplicarFiltrosSalas()">
+                    </div>
+                </div>
+
+                <div class="grid-salas" id="containerSalas">
+                    <p class="loading-text">Carregando espaços...</p>
+                </div>
+            </section>
+
+            <section id="viewReservas" class="hidden">
+                <h3>Histórico de Reservas</h3>
+                <div class="grid-salas" id="containerMinhasReservas">
+                    <p class="loading-text">Carregando suas reservas...</p>
+                </div>
+            </section>
+
+            <section id="viewCalendario" class="hidden">
+                <div class="calendar-controls">
+                    <button onclick="mudarMes(-1)"><span class="material-icons">chevron_left</span></button>
+                    <h3 id="calendarTitle" style="margin:0; border:none;">Janeiro 2025</h3>
+                    <button onclick="mudarMes(1)"><span class="material-icons">chevron_right</span></button>
+                </div>
+                
+                <div class="calendar-container">
+                    <div class="calendar-weekdays">
+                        <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid">
+                        </div>
+                </div>
+                <div style="margin-top:10px; font-size:0.85rem; color:#666; display:flex; gap:15px;">
+                    <span style="display:flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; background:var(--primary-color); border-radius:50%;"></span> Reserva Confirmada</span>
+                </div>
+            </section>
+
+            <section id="viewAgendaAdmin" class="hidden">
+                <h3>Lista de Reservas</h3>
+                
+                <div class="filter-bar">
+                    <div class="filter-group search-box">
+                        <span class="material-icons">search</span>
+                        <input type="text" id="buscaAgendaNome" placeholder="Pesquisar nome ou sala..." oninput="aplicarFiltrosAgenda()">
+                    </div>
+                    <div class="filter-group">
+                        <select id="filtroAgendaStatus" onchange="aplicarFiltrosAgenda()">
+                            <option value="todos">Todos os Status</option>
+                            <option value="confirmada">Confirmadas</option>
+                            <option value="cancelada">Canceladas</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <select id="filtroAgendaOrdem" onchange="aplicarFiltrosAgenda()">
+                            <option value="recentes">Mais Recentes</option>
+                            <option value="antigas">Mais Antigas</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sala</th>
+                                <th>Reservado Por</th>
+                                <th>CPF</th>
+                                <th>Telefone</th>
+                                <th>Início</th>
+                                <th>Fim</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaAgenda"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="viewPerfil" class="hidden">
+                <h3>Meu Perfil</h3>
+                <div class="card-sala profile-card">
+                    <div class="user-avatar profile-avatar">CH</div>
+                    <h2 id="perfilNome" class="profile-name">Carregando...</h2>
+                    <p id="perfilEmail" class="profile-email">...</p>
+                    <div class="profile-details">
+                        <p class="detail-item"><strong>Tipo de Conta:</strong> <span id="perfilTipo" class="capitalize">Comum</span></p>
+                        <p class="detail-item"><strong>Status:</strong> <span class="status-active-text">Ativo</span></p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="modalReserva" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="tituloModal">Reservar Sala</h3>
+                <span class="close-modal" onclick="fecharModal()">&times;</span>
+            </div>
+            <form id="formReserva">
+                <input type="hidden" id="idSalaSelecionada">
+                <input type="hidden" id="salaPrecoPorHora">
+                <input type="hidden" id="idReservaEdicao">
+
+                <div style="margin-bottom: 15px; background: #f8f9fa; padding: 10px; border-radius: 6px;">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:5px;">
+                        <input type="checkbox" id="checkOutro" onchange="toggleNomeExtra()">
+                        <label for="checkOutro" style="font-size:0.9rem; cursor:pointer; user-select:none;">A reserva é para outra pessoa?</label>
+                    </div>
+                    <input type="text" id="nomeResponsavel" class="hidden" placeholder="Nome de quem vai usar a sala" style="width:100%; padding:8px; margin-top:5px; border:1px solid #ddd; border-radius:4px;">
+                </div>
+
+                <div class="input-group">
+                    <label>CPF</label>
+                    <input type="text" id="reservaCPF" placeholder="000.000.000-00" required>
+                </div>
+                <div class="input-group">
+                    <label>Celular</label>
+                    <input type="text" id="reservaTelefone" placeholder="(00) 90000-0000" required>
+                </div>
+                <div class="input-group">
+                    <label>Data da Reserva</label>
+                    <input type="date" id="reservaData" required>
+                </div>
+                <div class="row-time">
+                    <div class="input-group">
+                        <label>Hora Início</label>
+                        <input type="time" id="reservaHoraInicio" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Hora Fim</label>
+                        <input type="time" id="reservaHoraFim" required>
+                    </div>
+                </div>
+                <div class="total-display-container">
+                    <span class="total-label">Total Estimado:</span>
+                    <span id="valorTotal" class="total-value">R$ 0,00</span>
+                </div>
+                <button type="submit" class="btn-reservar">Confirmar Reserva</button>
+            </form>
+        </div>
+    </div>
+
+    <button id="btnAdicionarSala" class="fab-admin hidden" onclick="abrirModalSala()" title="Adicionar Sala">
+        <span class="material-icons">add</span>
+    </button>
+
+    <div id="modalSala" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="tituloModalSala">Nova Sala</h3>
+                <span class="close-modal" onclick="fecharModalSala()">&times;</span>
+            </div>
+            <form id="formSala">
+                <input type="hidden" id="salaId">
+                <div class="input-group">
+                    <label>Foto da Sala (Opcional)</label>
+                    <input type="file" id="salaFoto" accept="image/*">
+                </div>
+                <div class="input-group">
+                    <label>Nome da Sala</label>
+                    <input type="text" id="salaNome" required placeholder="Ex: Auditório Principal">
+                </div>
+                <div class="input-group">
+                    <label>Descrição</label>
+                    <textarea id="salaDescricao" rows="3" required placeholder="Detalhes..."></textarea>
+                </div>
+                <div class="row-time">
+                    <div class="input-group">
+                        <label>Capacidade</label>
+                        <input type="number" id="salaCapacidade" required min="1">
+                    </div>
+                    <div class="input-group">
+                        <label>Preço/Hora (R$)</label>
+                        <input type="number" id="salaPreco" step="0.01" required min="0">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Status</label>
+                    <select id="salaStatus">
+                        <option value="ativa">Ativa (Disponível)</option>
+                        <option value="inativa">Inativa (Manutenção)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary full-width margin-top">Salvar Configurações</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalDetalhes" class="modal-overlay hidden">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h3>Detalhes da Reserva</h3>
+                <span class="close-modal" onclick="fecharModalDetalhes()">&times;</span>
+            </div>
+            
+            <div class="detalhes-body">
+                <div class="detalhe-row">
+                    <span class="detalhe-label">Usuário:</span>
+                    <span class="detalhe-valor" id="detalheNome">...</span>
+                </div>
+                <div class="detalhe-row">
+                    <span class="detalhe-label">CPF:</span>
+                    <span class="detalhe-valor" id="detalheCPF">...</span>
+                </div>
+                <div class="detalhe-row">
+                    <span class="detalhe-label">Telefone:</span>
+                    <span class="detalhe-valor" id="detalheTelefone">...</span>
+                </div>
+                
+                <hr class="detalhe-divisor">
+                
+                <div class="detalhe-row">
+                    <span class="detalhe-label">Local:</span>
+                    <span class="detalhe-valor" id="detalheSala">...</span>
+                </div>
+                <div class="detalhe-row">
+                    <span class="detalhe-label">Data:</span>
+                    <span class="detalhe-valor" id="detalheData">...</span>
+                </div>
+                <div class="detalhe-row">
+                    <span class="detalhe-label">Horário:</span>
+                    <span class="detalhe-valor" id="detalheHorario">...</span>
+                </div>
+                <div class="detalhe-row">
+                    <span class="detalhe-label">Status:</span>
+                    <span class="detalhe-valor" id="detalheStatus">...</span>
+                </div>
+            </div>
+
+            <button class="btn-primary full-width margin-top" onclick="fecharModalDetalhes()">Fechar</button>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

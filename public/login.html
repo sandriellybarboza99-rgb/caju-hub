@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Acesse sua conta no Caju Hub.">
+    <title>Login | Caju Hub</title>
+
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="login-wrapper">
+        <div class="login-visual">
+            <div class="visual-content">
+                <img src="img/logo-login.png" alt="Logo Caju Hub" class="form-logo">
+                <h1>Hub de Inovação</h1>
+                <p>Gerencie seus espaços, otimize suas reservas e foque no que importa: a inovação.</p>
+            </div>
+            <div class="visual-overlay"></div>
+        </div>
+
+        <main class="login-form-container">
+            <div class="form-box">
+                <div class="form-header">
+                    <h2>Acesse sua conta</h2>
+                    <p>Bem-vindo de volta! Por favor, insira seus dados.</p>
+                </div>
+
+                <form id="formLogin">
+                    <div class="input-group">
+                        <label for="email">E-mail</label>
+                        <input type="email" id="email" placeholder="exemplo@cajuhub.com" required autocomplete="email">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="senha">Senha</label>
+                        <input type="password" id="senha" placeholder="••••••••" required
+                            autocomplete="current-password">
+                    </div>
+
+                    <div class="form-actions">
+                        <a href="#" class="forgot-link">Esqueceu a senha?</a>
+                    </div>
+
+                    <button type="submit" class="btn-primary full-width">Entrar</button>
+                </form>
+
+                <div class="form-footer">
+                    <p>Não tem uma conta? <a href="cadastro.html">Cadastre-se gratuitamente</a></p>
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script src="js/script.js"></script>
+</body>
+
+</html>
